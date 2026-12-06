@@ -1,0 +1,41 @@
+HUMAN-TO-DO.txt   (work laptop: Windows + Cygwin, no administrator rights; started 2026-12-05)
+=======================================================================================================
+Short list of what YOU do at work, in order.  Details are in the README.txt of each folder.  Tick a line by putting an x in [ ].
+THE RULE for all of it: ADD the new key, TEST it, and only then REMOVE the old one.  Nothing here ever removes anything for you.
+Never put keys, host names, reports or passphrases into this (public) repository.
+
+0. Get the scripts
+   [ ] git pull in this repository (open a Cygwin terminal; the folders below must exist: SSH, Auth, GitHub)
+
+1. SSH keys: a new key for this laptop        (SSH/README.txt)
+   [ ] cd SSH ; ./ssh-key-rotate.sh inventory       (read-only; saves ~/ssh-inventory-DATE.txt; keep it, do not commit it)
+   [ ] ./ssh-key-rotate.sh newkey                   (YOU type a passphrase, twice; never press Enter)
+   [ ] add the keychain line to ~/.bash_profile (README step 2), open a NEW terminal, type the passphrase once
+   [ ] ./ssh-key-rotate.sh deploy WEBHOST-LOGIN@WEBHOST-NAME -t     (the webhost asks for its one-time code)
+   [ ] ./ssh-key-rotate.sh test WEBHOST-LOGIN@WEBHOST-NAME          (must print NEW-KEY-OK)
+   [ ] BRING HOME the fingerprints from the inventory report (just the SHA256:... lines of the old keys): they say which line on the
+       webhost is this laptop's.  Do NOT delete any old key or any line on the webhost until that is matched and the home side says go.
+
+2. Auth store (local only, like the webhost's)   (Auth/README.txt)
+   [ ] cd Auth ; ./setup-auth.sh          (service tier needs no passphrase; the master tier asks you for one: type one)
+   [ ] run its self-test line and check it says OK
+
+3. GitHub: a new key for this laptop           (GitHub/README.txt)
+   [ ] cd GitHub ; ./github-key.sh check ~/folder-with-your-repos     (note the fingerprint GitHub accepts today: the OLD key)
+   [ ] ./github-key.sh newkey      (passphrase!)       then   ./github-key.sh config
+   [ ] add the keychain key name to the ~/.bash_profile line (README step 4), new terminal, passphrase
+   [ ] ./github-key.sh show   and paste the public key on the WEBSITE https://github.com/settings/ssh/new
+       (NOT with "gh ssh-key add": keys added through gh are deleted if its OAuth authorization is revoked)
+   [ ] ./github-key.sh test (PASS), then a real git pull and, if possible, a harmless push
+   [ ] only then: delete the OLD key on https://github.com/settings/keys (match the fingerprint from "check"), test again,
+       rename the old private key file (add .old), delete it after a week if nothing broke
+   NOTE: at home the old GitHub keys of the other machines were wiped by a revoke on 2026-12-05 and re-added by hand: if git over
+   ssh is refused at work, that is the likely reason; step 3 puts it right.
+
+4. Last checks
+   [ ] gh command line tool (if installed): gh auth status ; log out (gh auth logout) if you do not use it; do NOT revoke it on the website
+   [ ] GitHub website: https://github.com/settings/security  (two-factor on; security log shows nothing you do not recognize)
+   [ ] saved logins in Windows Credential Manager and PuTTY/Pageant keys (.ppk): note them for home; do not delete yet
+   [ ] if company policy limits ssh keys or GitHub use on this laptop: check that all of the above is allowed
+
+Questions or a screen that does not look like the README: write down what it says (no keys, no passphrases) and bring it home.
