@@ -1,0 +1,2 @@
+# Shell scripts run under Cygwin bash: keep LF on every checkout (CRLF breaks "#!/bin/bash").
+*.sh text eol=lf

@@ -140,7 +140,7 @@ test_key() {
     [ -f "$key" ] || die "no $key"
     local batch="-o BatchMode=yes" out
     [ "${1:-}" = "--interactive" ] && batch=""
-    out=$($SSH -T $batch -o IdentitiesOnly=yes -o ConnectTimeout=15 -i "$key" git@github.com 2>&1)
+    out=$($SSH -F /dev/null -T $batch -o IdentitiesOnly=yes -o ConnectTimeout=15 -i "$key" git@github.com 2>&1)
     echo "  $out"
     if printf '%s' "$out" | grep -q "successfully authenticated"; then
         echo "PASS - GitHub accepts $key."
