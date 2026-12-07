@@ -5,10 +5,12 @@ THE RULE for all of it: ADD the new key, TEST it, and only then REMOVE the old o
 Never put keys, host names, reports or passphrases into this (public) repository.
 
 0. Get the scripts
-   [ ] git pull in this repository (open a Cygwin terminal; the folders below must exist: SSH, Auth, GitHub)
+   [X] git pull in this repository (open a Cygwin terminal; the folders below must exist: SSH, Auth, GitHub)
+       Done 2026-12-07 over https (origin switched from ssh: git over ssh is refused until step 3 is done); SSH, Auth, GitHub present.
+       Scripts reviewed; .gitattributes now forces LF for *.sh. If a script fails with "bad interpreter" or $'\r': sed -i 's/\r$//' */*.sh
 
 1. SSH keys: a new key for this laptop        (SSH/README.txt)
-   [ ] cd SSH ; ./ssh-key-rotate.sh inventory       (read-only; saves ~/ssh-inventory-DATE.txt; keep it, do not commit it)
+   [X] cd SSH ; ./ssh-key-rotate.sh inventory       (done 2026-12-07; read-only; saves ~/ssh-inventory-DATE.txt; keep it, do not commit it)
    [ ] ./ssh-key-rotate.sh newkey                   (YOU type a passphrase, twice; never press Enter)
    [ ] add the keychain line to ~/.bash_profile (README step 2), open a NEW terminal, type the passphrase once
    [ ] ./ssh-key-rotate.sh deploy WEBHOST-LOGIN@WEBHOST-NAME -t     (the webhost asks for its one-time code)
@@ -22,6 +24,12 @@ Never put keys, host names, reports or passphrases into this (public) repository
 
 3. GitHub: a new key for this laptop           (GitHub/README.txt)
    [ ] cd GitHub ; ./github-key.sh check ~/folder-with-your-repos     (note the fingerprint GitHub accepts today: the OLD key)
+   [ ] FIRST: ~/.ssh/id_ed25519_github already exists (made 2026-10-29, NO passphrase), so newkey will refuse.  Do NOT use it:
+       mv ~/.ssh/id_ed25519_github ~/.ssh/id_ed25519_github.old ; mv ~/.ssh/id_ed25519_github.pub ~/.ssh/id_ed25519_github.pub.old
+       (or: NAME=id_ed25519_github2 ./github-key.sh newkey, and use that name in the later steps).  Delete the old one after a week.
+   [ ] FIRST: the "Host github.com" block in the Cygwin ~/.ssh/config already lists the OLD id_rsa as well as id_ed25519_github, so
+       ./github-key.sh config will do nothing.  Edit the block by hand: ONE IdentityFile (the new key) and "IdentitiesOnly yes".
+       (Same old id_rsa sits in C:\Users\NAME\.ssh too: the Windows folder is a second place to clean up, step 4.)
    [ ] ./github-key.sh newkey      (passphrase!)       then   ./github-key.sh config
    [ ] add the keychain key name to the ~/.bash_profile line (README step 4), new terminal, passphrase
    [ ] ./github-key.sh show   and paste the public key on the WEBSITE https://github.com/settings/ssh/new
