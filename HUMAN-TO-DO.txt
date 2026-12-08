@@ -19,8 +19,11 @@ Never put keys, host names, reports or passphrases into this (public) repository
        webhost is this laptop's.  Do NOT delete any old key or any line on the webhost until that is matched and the home side says go.
 
 2. Auth store (local only, like the webhost's)   (Auth/README.txt)
-   [ ] cd Auth ; ./setup-auth.sh          (service tier needs no passphrase; the master tier asks you for one: type one)
-   [ ] run its self-test line and check it says OK
+   [X] cd Auth ; ./setup-auth.sh         (service tier needs no passphrase; the master tier asks you for one: type one)
+   [X] run its self-test line and check it says OK
+       Done 2026-12-08, verified. Fix needed first: gpg 2.5 on Cygwin cannot use keyboxd ("sending fd ... Not implemented"): empty
+       ~/.gnupg/common.conf (remove the line "use-keyboxd") before the first run.  Also run it in a real Cygwin terminal (Windows python fails).
+   [ ] still open: add  export PATH="$HOME/local/usr/bin:$PATH"  to ~/.bash_profile;  back up the two GnuPG keys (Auth/README.txt)
 
 3. GitHub: a new key for this laptop           (GitHub/README.txt)
    [ ] cd GitHub ; ./github-key.sh check ~/folder-with-your-repos     (note the fingerprint GitHub accepts today: the OLD key)
