@@ -2,13 +2,13 @@ Scripts that run on the client hub website.
 
 ## Files
 
-- `index.php` – redirects to the calendar.
-- `listing.php` – shared directory-listing engine. Must be deployed alongside the pages that use it.
-- `icons.png` – file-type icon sprite used by the listings.
-- `listvideos.php` – lists the `.mp4` files in this folder only (no sub folders). Links open in `watch.php`.
-- `listworkshops.php` – lists only sub folders that contain an `index.php`, skipping `cm-resources`, `marketing-samples` and `volunteers`. Links open the folder.
-- `watch.php?v=<path without .mp4>` – video player. Fills the window; loads `<name>.vtt` as English captions if it exists.
-- `sub/index.php` – example of a per-folder listing (see below).
+- `index.php` â€“ redirects to the calendar.
+- `listing.php` â€“ shared directory-listing engine. Must be deployed alongside the pages that use it.
+- `icons.png` â€“ file-type icon sprite used by the listings.
+- `listvideos.php` â€“ lists the `.mp4` files in this folder only (no sub folders). Links open in `watch.php`.
+- `listworkshops.php` â€“ lists only sub folders that contain an `index.php`, skipping `cm-resources`, `marketing-samples` and `volunteers`. Links open the folder.
+- `watch.php?v=<path without .mp4>` â€“ video player. Fills the window; loads `<name>.vtt` as English captions if it exists.
+- `sub/index.php` â€“ example of a per-folder listing (see below).
 
 ## Listing any folder
 
@@ -38,6 +38,7 @@ All optional; set them in `$options` before including `listing.php`.
 | `title` | folder name | Page title |
 | `color` | `light` | `light` or `dark` |
 | `ignore_file_list` | `.htaccess`, `Thumbs.db`, `.DS_Store`, `error_log` | File/folder names to hide |
+| `ignore_patterns` | backups, logs, captions, dotfiles, OS/editor junk | Wildcard names always hidden, e.g. `*~`, `*.vtt`, `*.log`, `*.out`, `*.err`, `*.bak`, `.*`, `Thumbs.db`. Set your own list to replace it |
 | `ignore_ext_list` | `html`, `vtt`, `php`, `log` | Extensions to hide |
 | `only_ext` | all | e.g. `['mp4']` to list only those files (`[]` = no files) |
 | `show_dirs` | `true` | List sub folders |

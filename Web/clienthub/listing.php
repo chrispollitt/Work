@@ -26,7 +26,7 @@ SOFTWARE.
 
 Expected options (set by the calling script before including this file):
   title, color, ignore_file_list, ignore_ext_list, sort_by,
-  toggle_sub_folders, force_download, ignore_empty_folders, only_ext, show_dirs,
+  ignore_patterns, toggle_sub_folders, force_download, ignore_empty_folders, only_ext, show_dirs,
   dir_requires, watch_page, icon_url
 */
 
@@ -34,6 +34,15 @@ $options = array_merge([
 	'title'                => '',
 	'color'                => 'light',            // light | dark
 	'ignore_file_list'     => ['.htaccess', 'Thumbs.db', '.DS_Store', 'error_log'],
+	// Wildcard patterns matched (case-insensitively) against file/folder names, always applied
+	'ignore_patterns'      => [
+		'*~', '*.vtt', '*.log', '*.out', '*.err',            // backups, captions, logs
+		'*.tmp', '*.temp', '*.bak', '*.swp', '*.swo', '*.orig', '*.rej',
+		'.*',                                                // dotfiles: .git, .env, .DS_Store, .htaccess...
+		'._*', '~$*', '#*#',                                 // macOS / Office / Emacs droppings
+		'Thumbs.db', 'desktop.ini', 'ehthumbs.db',
+		'__MACOSX', 'node_modules', 'error_log', 'php-error*', 'nohup.out',
+	],
 	'ignore_ext_list'      => ['html', 'vtt', 'php', 'log'],
 	'sort_by'              => 'name_asc',         // name_asc | name_desc | date_asc | date_desc
 	'toggle_sub_folders'   => false,
@@ -88,8 +97,12 @@ function display_size($bytes, $precision = 2)
 
 function is_hidden($name, $opts)
 {
-	return $name === '.' || $name === '..'
-		|| in_array(basename($name), $opts['ignore_file_list'], true)
+	if ($name === '.' || $name === '..') return true;
+	$base = strtolower(basename($name));
+	foreach ($opts['ignore_patterns'] as $pattern) {
+		if (fnmatch(strtolower($pattern), $base)) return true;
+	}
+	return in_array(basename($name), $opts['ignore_file_list'], true)
 		|| in_array(ext($name), $opts['ignore_ext_list'], true);
 }
 
