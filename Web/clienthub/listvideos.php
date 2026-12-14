@@ -9,6 +9,8 @@ $options = [
 	'toggle_sub_folders'   => false,
 	'force_download'       => false,
 	'ignore_empty_folders' => true,
+	'only_ext'             => ['mp4'],            // only mp4 files...
+	'show_dirs'            => false,              // ...in this folder only
 	'watch_page'           => 'watch.php',        // mp4 links open in the player; null = direct file link
 	'icon_url'             => 'icons.png',
 ];

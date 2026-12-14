@@ -26,24 +26,46 @@ SOFTWARE.
 
 Expected options (set by the calling script before including this file):
   title, color, ignore_file_list, ignore_ext_list, sort_by,
-  toggle_sub_folders, force_download, ignore_empty_folders, watch_page, icon_url
+  toggle_sub_folders, force_download, ignore_empty_folders, only_ext, show_dirs,
+  dir_requires, watch_page, icon_url
 */
 
 $options = array_merge([
 	'title'                => '',
 	'color'                => 'light',            // light | dark
-	'ignore_file_list'     => ['.htaccess', 'Thumbs.db', 'error_log'],
+	'ignore_file_list'     => ['.htaccess', 'Thumbs.db', '.DS_Store', 'error_log'],
 	'ignore_ext_list'      => ['html', 'vtt', 'php', 'log'],
 	'sort_by'              => 'name_asc',         // name_asc | name_desc | date_asc | date_desc
 	'toggle_sub_folders'   => false,
 	'force_download'       => false,
 	'ignore_empty_folders' => true,
+	'only_ext'             => null,               // e.g. ['mp4']: list only files with these extensions (null = all)
+	'show_dirs'            => true,               // list sub folders
+	'dir_requires'         => null,               // e.g. 'index.php': list only folders containing this file
 	'watch_page'           => null,               // e.g. 'watch.php': mp4 links open in the player
-	'icon_url'             => 'icons.png',
+	'icon_url'             => null,               // null = auto: icons.png next to listing.php
+	'base_dir'             => null,               // null = the folder of the script that was requested
 ], isset($options) && is_array($options) ? $options : []);
 
-$base_dir = __DIR__;
+// Folder being listed: the folder of the page that was requested (so a tiny
+// index.php in any sub folder can include this file), unless overridden.
+$engine_dir = realpath(__DIR__);
+$base_dir   = $options['base_dir'] !== null
+	? realpath($options['base_dir'])
+	: realpath(dirname($_SERVER['SCRIPT_FILENAME']));
+if ($base_dir === false) $base_dir = $engine_dir;
 chdir($base_dir); // all relative paths below are resolved from here
+
+// Icon sprite: find icons.png relative to the listed folder
+if ($options['icon_url'] === null) {
+	$rel = '';
+	if (strpos($base_dir . DIRECTORY_SEPARATOR, $engine_dir . DIRECTORY_SEPARATOR) === 0) {
+		$rest  = trim(str_replace('\\', '/', substr($base_dir, strlen($engine_dir))), '/');
+		$depth = $rest === '' ? 0 : count(explode('/', $rest));
+		$rel   = str_repeat('../', $depth);
+	}
+	$options['icon_url'] = $rel . 'icons.png';
+}
 
 function e($s) { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
 
@@ -109,7 +131,7 @@ function display_block($file, $opts)
 	$href = url_path($file);
 	$extra = '';
 	if ($is_dir) {
-		// handled by the toggle script, or plain link to the sub folder
+		$href .= '/'; // open the folder's index page
 	} elseif ($opts['watch_page'] && $file_ext === 'mp4') {
 		$href = e($opts['watch_page']) . '?v=' . rawurlencode(substr($file, 0, -4));
 	} elseif ($opts['force_download']) {
@@ -145,7 +167,13 @@ function build_blocks($items, $folder, $opts)
 		if (is_hidden($item, $opts)) continue;
 		$path = $folder ? "$folder/$item" : $item;
 
-		if (is_dir($path)) { $dirs[] = $path; continue; }
+		if (is_dir($path)) {
+			if (!$opts['show_dirs']) continue;
+			if ($opts['dir_requires'] !== null && !is_file("$path/" . $opts['dir_requires'])) continue;
+			$dirs[] = $path;
+			continue;
+		}
+		if (is_array($opts['only_ext']) && !in_array(ext($path), $opts['only_ext'], true)) continue;
 		$files[$path] = filemtime($path);
 	}
 
@@ -154,7 +182,7 @@ function build_blocks($items, $folder, $opts)
 		$sub_items = visible_items($dir, $opts);
 
 		// Skip empty folders (also skips folders whose contents are all ignored)
-		if ($opts['ignore_empty_folders'] && !$sub_items) continue;
+		if ($opts['dir_requires'] === null && $opts['ignore_empty_folders'] && !$sub_items) continue;
 
 		echo display_block($dir, $opts);
 
