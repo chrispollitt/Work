@@ -19,6 +19,7 @@ from the folder name (`career-planning` becomes "Career Planning"), so no title 
 <?php
 $options = [
 	'ignore_file_list'   => ['index.php'],
+	'ignore_ext_list'    => [],   // show all file types (default hides html, vtt, php, log)
 	'toggle_sub_folders' => true,
 ];
 require dirname(__DIR__) . '/listing.php';
